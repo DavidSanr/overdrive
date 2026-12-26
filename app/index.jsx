@@ -11,7 +11,9 @@ import { FilesScreen } from './files/FilesScreen.jsx';
 import { GameScreen } from './game/index.jsx';
 import { HomebrewGame, HomebrewScreen } from './homebrew/HomebrewScreen.jsx';
 import { LocaleProvider, useLocale } from './i18n/index.js';
+import { RomsScreen } from './roms/RomsScreen.jsx';
 import { SearchScreen } from './search/index.jsx';
+import { TorrentsScreen } from './torrents/TorrentsScreen.jsx';
 import { NO_FILTERS, getGame, warmCovers } from './state/catalog.js';
 import { fetchUpdate } from './state/catalog-update.js';
 import { isHomebrewId } from './state/homebrew.js';
@@ -30,7 +32,7 @@ import { BUILD } from './build.js';
 import { games, twins } from './data/catalog.js';
 
   function Screen({ screen: screen2 }) {
-    const { openGame, pop } = useNavActions();
+    const { openGame, pop, push } = useNavActions();
     // "Browse games" on an empty Downloads opens the store front as Discover does, whatever section
     // (Favorites, Top rated) the store was left on.
     const showLibrary = useShowLibrary();
@@ -40,6 +42,8 @@ import { games, twins } from './data/catalog.js';
     if (screen2.name === "game") return /* @__PURE__ */ (0, jsx)(GameScreen, { game: getGame(screen2.id), download: screen2.download, onBack: pop, onOpenGame: openCard });
     if (screen2.name === "downloads") return /* @__PURE__ */ (0, jsx)(DownloadsScreen, { onBack: pop, onBrowse: () => showLibrary(NO_FILTERS, "newest", "spotlight:cta", "discover"), onOpenGame: openGame });
     if (screen2.name === "files") return /* @__PURE__ */ (0, jsx)(FilesScreen, { onBack: pop });
+    if (screen2.name === "torrents") return /* @__PURE__ */ (0, jsx)(TorrentsScreen, { onBack: pop, onOpenSettings: () => push({ name: "settings", page: "realdebrid" }, "nav:torrents"), onOpenDownloads: () => push({ name: "downloads" }, "nav:torrents") });
+    if (screen2.name === "roms") return /* @__PURE__ */ (0, jsx)(RomsScreen, { onBack: pop, onOpenDownloads: () => push({ name: "downloads" }, "nav:roms") });
     if (screen2.name === "settings") return /* @__PURE__ */ (0, jsx)(SettingsScreen, { onBack: pop, initialPage: screen2.page });
     if (screen2.name === "favorites") return /* @__PURE__ */ (0, jsx)(FavoritesScreen, { onBack: pop, onBrowse: () => showLibrary(NO_FILTERS, "newest", "spotlight:cta", "discover") });
     return /* @__PURE__ */ (0, jsx)(SearchScreen, { onBack: pop, onOpenGame: openCard });
@@ -86,7 +90,7 @@ import { games, twins } from './data/catalog.js';
           onBrowse || onHomebrew ? null : (
             // No background of its own: the root's canvas shows through, so a screen change does not
             // fill the whole screen twice. `screen` lets the header's Down return to where it was left.
-            /* @__PURE__ */ (0, jsx)(View, { style: immersive ? { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } : top.name === "downloads" || top.name === "files" ? { position: "absolute", left: 0, right: 0, top: 96, bottom: 0 } : { position: "absolute", left: 0, right: 0, top: 96, bottom: 60 }, children: /* @__PURE__ */ (0, jsx)(FocusScope, { focusKey: "screen", children: /* @__PURE__ */ (0, jsx)(Screen, { screen: top }) }) }, key)
+            /* @__PURE__ */ (0, jsx)(View, { style: immersive ? { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } : top.name === "downloads" || top.name === "files" || top.name === "torrents" || top.name === "roms" ? { position: "absolute", left: 0, right: 0, top: 96, bottom: 0 } : { position: "absolute", left: 0, right: 0, top: 96, bottom: 60 }, children: /* @__PURE__ */ (0, jsx)(FocusScope, { focusKey: "screen", children: /* @__PURE__ */ (0, jsx)(Screen, { screen: top }) }) }, key)
           ),
           immersive ? null : /* @__PURE__ */ (0, jsx)(Legend, { screen: top.name }),
           /* @__PURE__ */ (0, jsx)(UpdateDialog, {})

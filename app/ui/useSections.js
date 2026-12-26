@@ -11,14 +11,16 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
     browse: "nav:browse",
     homebrew: "nav:homebrew",
     search: "nav:search",
+    torrents: "nav:torrents",
+    roms: "nav:roms",
     favorites: "nav:favorites",
     downloads: "nav:downloads",
     files: "nav:files",
     settings: "nav:settings"
   };
-  var TABS = ["discover", "browse", "homebrew", "search", "favorites", "downloads", "files", "settings"];
+  var TABS = ["discover", "browse", "homebrew", "search", "torrents", "roms", "favorites", "downloads", "files", "settings"];
   // Sections that are their own screen rather than a view of the library.
-  var SCREENS = ["homebrew", "search", "favorites", "downloads", "files", "settings"];
+  var SCREENS = ["homebrew", "search", "torrents", "roms", "favorites", "downloads", "files", "settings"];
   // The tab tracks the navigation entry that opened the library until its filters or sort change.
   var pinned = { section: "discover", filters: NO_FILTERS, sort: "newest" };
   function useShowLibrary() {
@@ -56,6 +58,8 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
       browse: () => show(NO_FILTERS, "newest", void 0, "browse"),
       homebrew: () => topName.current !== "homebrew" && nav.push({ name: "homebrew" }, "nav:homebrew"),
       favorites: () => topName.current !== "favorites" && nav.push({ name: "favorites" }, "nav:favorites"),
+      torrents: () => topName.current !== "torrents" && nav.push({ name: "torrents" }, "nav:torrents"),
+      roms: () => topName.current !== "roms" && nav.push({ name: "roms" }, "nav:roms"),
       settings: () => topName.current !== "settings" && nav.push({ name: "settings" }, "nav:settings"),
       downloads: () => topName.current !== "downloads" && nav.push({ name: "downloads" }, "nav:downloads"),
       files: () => topName.current !== "files" && nav.push({ name: "files" }, "nav:files")
@@ -64,7 +68,7 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
       const current = underneath;
       const next = TABS[TABS.indexOf(current) + (forward ? 1 : -1)];
       if (!next) return;
-      if (next === "downloads" || next === "files" || next === "homebrew") {
+      if (next === "downloads" || next === "files" || next === "homebrew" || next === "torrents" || next === "roms") {
         store.setQuery("");
         nav.home();
       }

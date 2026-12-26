@@ -261,7 +261,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
     const t2 = useT();
     const values = useSettingsValues();
     const { focusLater } = useNavActions();
-    const [page, setPage] = useState(null);
+    const [page, setPage] = useState(initialPage && initialPage !== "remote" ? initialPage : null);
     const [dialog, setDialog] = useState(null);
     const [remote,setRemote] = useState(initialPage === "remote");
     useHints(page ? PAGE_HINTS : HOME_HINTS);
