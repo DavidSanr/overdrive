@@ -19,6 +19,22 @@ una solo si tiene clave guardada.
 
 ext.to queda afuera por ahora: su página, su ruta de API y su dominio alterno responden "Just a moment" de Cloudflare (también a través de un proxy de lectura), que la consola no puede pasar.
 
+## Captcha, cuando no queda otra
+
+**Ajustes → Servicios → Servicio de captcha.** Vikingfile, Buzzheavier y Akirabox publican su enlace
+con un Turnstile de Cloudflare que la consola no puede resolver, y TorBox los cubre; por eso el
+captcha es el **último recurso**: sólo se pide cuando ningún servicio debrid puede con el enlace
+(sin cuenta, host fuera de sus listas o archivo sobre el tope).
+
+Se admiten 2Captcha y CapSolver con la clave del jugador (se guarda en `settings.json`, como las
+debrid). Una resolución por descarga; el costo es del proveedor, no de la app. Sin clave, el host
+sigue abriendo el navegador como siempre, y si el servicio tarda o rechaza se cae al navegador con
+el motivo en `app.log`.
+
+El flujo es el del propio sitio: se lee la página, se saca su `sitekey`, se compra el token y se
+hace el mismo POST que hace su script, con `cf-turnstile-response`. El tamaño real se comprueba con
+un HEAD del enlace publicado antes de encolarlo.
+
 ## ROMs
 
 **ROMs** en la barra superior. Navega colecciones de Archive.org por consola (N64, PlayStation,
