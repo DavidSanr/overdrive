@@ -8,10 +8,10 @@ const CDN = 'https://node.real-debrid.com/d/example/file.zip';
 const release = () => ({ url: URL, filename: 'game.zip', sha256: 'keep-hash', archivePassword: 'keep-password' });
 const hosts = { '1fichier.com': { supported: 1, status: 'up' } };
 
-function fixture({ rows = hosts, fail = false } = {}) {
+function fixture({ rows = hosts, fail = false, tries = false } = {}) {
   let settings = { realdebrid: 'test-token' }, clock = 1000;
   const calls = [], originals = [], logs = [];
-  const resolver = createCatalogRealDebridResolver({ http: {}, getSettings: () => settings,
+  const resolver = createCatalogRealDebridResolver({ http: {}, getSettings: () => settings, tryUnsupported: () => tries,
     saveSettings() {}, now: () => clock, log: line => logs.push(line),
     createClient: value => ({
       async hosts(context) { calls.push({ kind: 'hosts', value, context }); return rows; },
@@ -125,4 +125,33 @@ test('phone login renewal is saved and used for both host status and unrestricti
   assert.equal(requests[1].options.headers.Authorization, 'Bearer new');
   assert.equal(requests[2].options.headers.Authorization, 'Bearer new');
   assert.equal(new URLSearchParams(requests[2].options.body).get('link'), URL);
+});
+
+test('with the setting on, an unlisted or down host is tried before the source is', async () => {
+  for (const rows of [{}, { '1fichier.com': { supported: 0, status: 'up' } },
+    { '1fichier.com': { supported: 1, status: 'down' } }]) {
+    const f = fixture({ rows, tries: true });
+    assert.deepEqual(await f.resolve(release(), { catalog: true }), { url: CDN, expectedBytes: 1234, rejectHtml: true, viaRealDebrid: true });
+    assert.equal(f.calls.filter(c => c.kind === 'prepare').length, 1);
+    assert.equal(f.originals.length, 0);
+  }
+});
+
+test('with the setting on, a refused conversion still falls back to the source', async () => {
+  const f = fixture({ rows: {}, tries: true, fail: true });
+  assert.deepEqual(await f.resolve(release(), { catalog: true }), { url: URL });
+  assert.equal(f.calls.filter(c => c.kind === 'prepare').length, 1);
+  assert.equal(f.originals.length, 1);
+});
+test('a host only TorBox covers is left to TorBox when it is set up, even with the setting on', async () => {
+  const f = fixture({ rows: {}, tries: true });
+  f.setSettings({ realdebrid: 'test-token', torbox: 'torbox-key' });
+  const page = { url: 'https://vikingfile.com/f/DB0FUiavLg', filename: 'game.pkg' };
+  assert.equal((await f.resolve(page, { catalog: true })).url, page.url);
+  assert.equal(f.calls.filter(c => c.kind === 'prepare').length, 0);
+  assert.equal(f.originals.length, 1);
+  // Without a TorBox key the attempt is still made: Real-Debrid may take a host it now leaves out.
+  const alone = fixture({ rows: {}, tries: true });
+  await alone.resolve(page, { catalog: true });
+  assert.equal(alone.calls.filter(c => c.kind === 'prepare').length, 1);
 });

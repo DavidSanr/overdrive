@@ -21,6 +21,8 @@ import { View } from '@ps5-react/core';
     homebrew: [HINT.select, HINT.back, HINT.favorite, HINT.sections],
     favorites: [HINT.select, HINT.back, HINT.favorite, HINT.sections],
     settings: [HINT.select, HINT.back, HINT.sections],
+    torrents: [HINT.select, HINT.back, HINT.sections],
+    roms: [HINT.select, HINT.back, HINT.sections],
     search: [HINT.select, HINT.favorite, HINT.clear, HINT.back, HINT.sections]
   };
   var registered2 = [];

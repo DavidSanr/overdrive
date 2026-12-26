@@ -16,6 +16,8 @@ import { useNavActions } from '../state/nav.jsx';
 import { setService, useServices } from '../state/download-services.js';
 import { setSpeedLimit, useSpeedLimit } from '../state/speed-limit.js';
 import { setDeletePackages, useDeletePackages } from '../state/package-cleanup.js';
+import { setTryUnsupported, useTryUnsupported } from '../state/try-unsupported.js';
+import { setKey as setCaptchaKey, setProvider as setCaptchaProvider, useTurnstile } from '../state/turnstile.js';
 import { setDownloadRoot, useDownloadRoot } from '../state/download-root.js';
 import { storageRoots } from '../state/downloads.js';
 import { setPkgMode, usePkgMode } from '../state/pkg-mode.js';
@@ -66,6 +68,8 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
     const root = useDownloadRoot();
     const mode = usePkgMode();
     const cleanup = useDeletePackages();
+    const tryUnsupported = useTryUnsupported();
+    const captcha = useTurnstile();
     const vibration = useVibrationLevel();
     const [drives] = useState(() => {
       let roots = [];
@@ -84,7 +88,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
         }
       });
     });
-    return { services, limit, root, mode, cleanup, vibration, choice: languageChoice(), drives };
+    return { services, limit, root, mode, cleanup, tryUnsupported, captcha, vibration, choice: languageChoice(), drives };
   }
 
   // A tile: its mark, its name, the value it has now, and the chevron into its page.
@@ -261,7 +265,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
     const t2 = useT();
     const values = useSettingsValues();
     const { focusLater } = useNavActions();
-    const [page, setPage] = useState(null);
+    const [page, setPage] = useState(initialPage && initialPage !== "remote" ? initialPage : null);
     const [dialog, setDialog] = useState(null);
     const [remote,setRemote] = useState(initialPage === "remote");
     useHints(page ? PAGE_HINTS : HOME_HINTS);
@@ -289,6 +293,8 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
         else if (id === "disk") setDownloadRoot(row.value === "auto" ? null : row.value);
         else if (id === "pkg") setPkgMode(row.value);
         else if (id === "cleanup") setDeletePackages(row.value);
+          else if (id === "hosts") setTryUnsupported(row.value);
+          else if (id === "captcha") setCaptchaProvider(row.value);
         return;
       }
       if (row.phone) return setDialog({ type: "phone", service: row.phone, index });
@@ -325,7 +331,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
         title: t2(`add.field.${dialog.field}`),
         detail: t2(`add.fieldBody.${dialog.field}`),
         initial: dialog.value,
-        submit: (value) => setService(dialog.field, value),
+        submit: (value) => (dialog.service === "captcha" ? setCaptchaKey(value) : setService(dialog.field, value)),
         onClose: () => closeDialog(dialog.index)
       }) : null,
       dialog && dialog.type === "unlink" ? /* @__PURE__ */ (0, jsx)(UnlinkDialog, {

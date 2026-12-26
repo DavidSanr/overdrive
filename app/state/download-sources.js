@@ -1,4 +1,5 @@
 import {createFreeHostResolver} from './free-host-download.js';
+import {key, sitekeyFrom, solve} from './turnstile.js';
 
 // ../pub-game-store/native/state/download-sources.js
 // reconstructed from the esbuild bundle in eboot.bin
@@ -14,8 +15,8 @@ import {createFreeHostResolver} from './free-host-download.js';
   var hosts2 = {
     akirabox: ["akirabox.com", "akirabox.to"],
     mediafire: ["mediafire.com"],
-    buzzheavier: ["buzzheavier.com"],
-    vikingfile: ["vikingfile.com", "vik1ngfile.site", "vik1ngf1le.online"],
+    buzzheavier: ["buzzheavier.com", "bzzhr.to", "bzzhr.co"],
+    vikingfile: ["vikingfile.com", "vik1ngfile.site", "vik1ngf1le.online", "vikingf1le.us.to"],
     datanodes: ["datanodes.to", "datanodes.co"],
     filekeeper: ["filekeeper.net"]
   };
@@ -62,8 +63,11 @@ import {createFreeHostResolver} from './free-host-download.js';
     const tag = (html.match(/<a\b[^>]*>/gi) || []).find((value) => attribute(value, "id") === id);
     return tag && attribute(tag, "href");
   }
+  var BROWSER_CHECK = "Browser verification required. Open the source, then enter its final file URL.";
+  var TORBOX_CHECK = "This host needs a browser check. Add a TorBox account (it converts these hosts), or open the source and enter its file link.";
+  var TORBOX_KINDS = ["vikingfile", "buzzheavier", "akirabox"];
   var BrowserRequired = class extends Error {
-    constructor(url, message = "Browser verification required. Open the source, then enter its final file URL.") {
+    constructor(url, message = BROWSER_CHECK) {
       super(message);
       this.name = "BrowserRequired";
       this.url = webURL(url).url;
@@ -133,6 +137,61 @@ import {createFreeHostResolver} from './free-host-download.js';
       }
       throw new Error("AkiraBox exceeded its download redirect limit.");
     }
+    // The captcha the console cannot solve, bought once for the page and posted back as the site's
+    // own script does. A refused solve is the browser's turn again: the player still has that.
+    async function vikingCaptcha(url, signal) {
+      if (!key()) return null;
+      let markup;
+      try {
+        markup = await (await request(url, { signal })).text();
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        return null;
+      }
+      const sitekey = sitekeyFrom(markup);
+      if (!sitekey) {
+        console.log("[sources] vikingfile - no sitekey on the page; asking the browser");
+        return null;
+      }
+      let token;
+      try {
+        token = await solve({ http, url, sitekey, signal });
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        console.log(`[sources] vikingfile - the captcha service failed: ${error.message}; asking the browser`);
+        return null;
+      }
+      const answer = await http.request(url, {
+        method: "POST",
+        signal,
+        maxBytes: 1024 * 1024,
+        followRedirects: false,
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          Origin: webURL(url).origin,
+          Referer: url
+        },
+        body: `cf-turnstile-response=${encodeURIComponent(token)}`
+      });
+      let body = null;
+      try {
+        body = JSON.parse(await answer.text());
+      } catch {
+      }
+      if (!answer.ok || !body?.link) {
+        console.log(`[sources] vikingfile - the page answered HTTP ${answer.status}${body?.error ? `: ${body.error}` : ""}; asking the browser`);
+        return null;
+      }
+      const link = absolute(body.link, url);
+      // The file's own length, as FileKeeper's resolver reads its: the catalogue's size is rounded.
+      const head = await request(link, { method: "HEAD", signal, headers: { Referer: url } });
+      if (htmlResponse(head) || head.status >= 300) return null;
+      console.log(`[sources] vikingfile - the captcha was accepted, file on ${webURL(link).host}`);
+      const bytes = Number(head.headers?.["content-length"]);
+      return { url: webURL(head.url || link).url, rejectHtml: true, ...Number.isSafeInteger(bytes) && bytes > 0 ? { expectedBytes: bytes } : {} };
+    }
     async function resolve2(release, { signal, directURL } = {}) {
       if (directURL) return direct(directURL, signal);
       const url = release.browserUrl || release.url;
@@ -147,6 +206,16 @@ import {createFreeHostResolver} from './free-host-download.js';
       // 2026-10-17): its file link is captured from the console's browser.
       if (kind === "browser" || kind === "buzzheavier") throw new BrowserRequired(url);
       if (kind === "filekeeper" || kind === "datanodes") return freeHost(url, signal, kind);
+      // Vikingfile's page is a script that posts a Turnstile token back to itself: with a captcha
+      // service set up the token is bought and the same post is made here; without one, the browser.
+      if (kind === "vikingfile") {
+        // Its page renders the download in script: without a way to pass the captcha there is
+        // nothing to read there, so it is the browser straight away.
+        if (!key()) throw new BrowserRequired(url);
+        const solved = await vikingCaptcha(url, signal);
+        if (solved) return solved;
+        throw new BrowserRequired(url);
+      }
       const response = await request(url, { signal });
       const base = response.url || url;
       if (response.headers?.["content-disposition"]?.includes("attachment")) return direct(base, signal);
@@ -157,7 +226,17 @@ import {createFreeHostResolver} from './free-host-download.js';
       if (!candidate) throw new BrowserRequired(url);
       return direct(absolute(candidate, base), signal);
     }
-    return { resolve: resolve2 };
+    // options.torbox: catalog-torbox.js already had an account to try, so adding one is no way out.
+    async function resolve3(release, options = {}) {
+      try {
+        return await resolve2(release, options);
+      } catch (error) {
+        if (error instanceof BrowserRequired && error.message === BROWSER_CHECK && !options.directURL && !options.torbox &&
+            TORBOX_KINDS.includes(sourceKind(release))) error.message = TORBOX_CHECK;
+        throw error;
+      }
+    }
+    return { resolve: resolve3 };
   }
   function cancellation() {
     const listeners4 = /* @__PURE__ */ new Set();

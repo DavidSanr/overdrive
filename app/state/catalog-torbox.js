@@ -2,9 +2,13 @@
 // account. A failed/offline service leaves the original source available.
 import { createTorbox } from './torbox.js';
 import { webURL } from './download-sources.js';
+import { triesUnsupported } from './try-unsupported.js';
 
 const HOSTERS = 'https://api.torbox.app/v1/api/webdl/hosters';
 const HOST_TTL = 5 * 60e3;
+// Their own pages ask for a browser check the app cannot pass: TorBox is the only path to the file,
+// so these convert whenever TorBox lists them as up, whatever the tryUnsupported setting says.
+const ALWAYS = ['vikingfile.com', 'vikingf1le.us.to', 'vik1ngfile.site', 'buzzheavier.com', 'bzzhr.to', 'bzzhr.co', 'akirabox.to', 'akirabox.com'];
 
 function matchingHost(rows, host) {
   return rows.find(row => Array.isArray(row?.domains) && row.domains.some(value => {
@@ -17,14 +21,14 @@ function matchingHost(rows, host) {
 
 /** TorBox caps each file host's link size apart from the plan's own limit, and publishes the cap as per_link_size_limit. */
 function overLinkLimit(entry, sizeBytes) {
-  const limit = entry.per_link_size_limit;
+  const limit = entry?.per_link_size_limit;
   return Number.isSafeInteger(limit) && limit > 0 && Number.isSafeInteger(sizeBytes) && sizeBytes > limit ? limit : 0;
 }
 
 /** TorBox's createwebdownload answers "File size too big." when the file is over the host or plan limit. */
 const TOO_BIG = /size too big/i;
 
-function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now,
+function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now, tryUnsupported = triesUnsupported,
   createClient = key => createTorbox({ http, key }), log = message => console.log(message) }) {
   let cached = [], expires = 0;
 
@@ -50,16 +54,24 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now,
     // Captured/manual links and split manifests retain their explicit route.
     if (!context.catalog || !key || context.directURL || release.manifestUrl ||
         release.headers && Object.keys(release.headers).length) return fallback.resolve(release, context);
+    // Tells the source resolver an account exists, so its browser message does not ask for one.
+    context = { ...context, torbox: true };
     const url = release.browserUrl || release.url;
-    let host, entry;
+    let host, entry, always;
     try {
       host = webURL(url).host;
       entry = matchingHost(await hosters(context.signal), host);
-      if (!entry) return fallback.resolve(release, context);
-      if (entry.status !== true) {
+      const listed = Boolean(entry) && entry.status === true;
+      always = listed && Boolean(matchingHost([{ domains: ALWAYS }], host));
+      // The published list trails the hosts, and a domain marked down often works anyway: with the
+      // setting on, the attempt is made for both, and a refusal is reported like any other failure.
+      if (!listed && !tryUnsupported()) {
+        if (!entry) return fallback.resolve(release, context);
         log(`[torbox-auto] ${host} is offline at TorBox; using the original source`);
         return skipped(release, context, { reason: 'offline', host });
       }
+      if (!listed)
+        log(`[torbox-auto] ${host} is ${entry ? 'offline' : 'not in the list'} at TorBox; trying it anyway`);
     } catch (error) {
       if (context.signal?.aborted || error.name === 'AbortError') throw error;
       // Back off after an outage instead of querying the API for every catalog row.
@@ -68,10 +80,12 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now,
       return fallback.resolve(release, context);
     }
     const limitBytes = overLinkLimit(entry, release.sizeBytes);
-    if (limitBytes) {
+    if (limitBytes && !tryUnsupported()) {
       log(`[torbox-auto] ${host} links are limited to ${limitBytes} bytes at TorBox and this file is ${release.sizeBytes}; using the original source`);
       return skipped(release, context, { reason: 'size', host, limitBytes });
     }
+    if (limitBytes) log(`[torbox-auto] ${host} links are limited to ${limitBytes} bytes at TorBox; trying the ${release.sizeBytes} byte file anyway`);
+    if (always) log(`[torbox-auto] ${host} needs the browser on its own; converting through TorBox`);
     let reason = 'failed';
     try {
       log(`[torbox-auto] Preparing ${host} through TorBox`);
@@ -101,4 +115,4 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now,
   return { resolve };
 }
 
-export { createCatalogTorboxResolver, matchingHost };
+export { ALWAYS as TORBOX_ONLY_HOSTS, createCatalogTorboxResolver, matchingHost };

@@ -16,8 +16,8 @@ import { LEVELS } from './haptics.js';
 
   var GROUPS = [
     { key: "general", title: "settings.group.general", items: ["vibration", "language"] },
-    { key: "downloads", title: "settings.group.downloads", items: ["speed", "disk", "pkg", "cleanup"] },
-    { key: "services", title: "settings.group.services", items: ["torbox", "realdebrid", "premiumize", "qbittorrent"] }
+    { key: "downloads", title: "settings.group.downloads", items: ["speed", "disk", "pkg", "cleanup", "hosts"] },
+    { key: "services", title: "settings.group.services", items: ["torbox", "realdebrid", "premiumize", "qbittorrent", "captcha"] }
   ];
 
   // `brand` draws the service's own logo, the same mark the Downloads page puts on its cards.
@@ -28,10 +28,12 @@ import { LEVELS } from './haptics.js';
     disk: { icon: "hardDrive", title: "settings.disk", lead: "settings.diskDetail" },
     pkg: { icon: "package", title: "settings.pkgMode", lead: "settings.pkgModeDetail" },
     cleanup: { icon: "trash", title: "settings.deletePackages", lead: "settings.deletePackagesDetail" },
+    hosts: { icon: "globe", title: "settings.tryUnsupported", lead: "settings.tryUnsupportedDetail" },
     torbox: { brand: "torbox", title: "add.torboxName", lead: "settings.torboxLead" },
     realdebrid: { brand: "realdebrid", title: "add.realdebridName", lead: "settings.realdebridLead" },
     premiumize: { brand: "premiumize", title: "add.premiumizeName", lead: "settings.premiumizeLead" },
-    qbittorrent: { brand: "qbittorrent", title: "add.qbittorrentName", lead: "settings.qbittorrentLead" }
+    qbittorrent: { brand: "qbittorrent", title: "add.qbittorrentName", lead: "settings.qbittorrentLead" },
+    captcha: { icon: "key", title: "settings.captcha", lead: "settings.captchaLead" }
   };
 
   // The services a page opens, and the two whose account is linked from the phone with a QR code
@@ -63,6 +65,8 @@ import { LEVELS } from './haptics.js';
       case "disk": return values.root ?? "auto";
       case "pkg": return values.mode;
       case "cleanup": return values.cleanup;
+      case "captcha": return values.captcha.provider;
+      case "hosts": return values.tryUnsupported;
       default: return null;
     }
   }
@@ -76,6 +80,8 @@ import { LEVELS } from './haptics.js';
     if (id === "disk") return values.root ? driveName(values.root) : t2("settings.diskAuto");
     if (id === "pkg") return t2(`settings.pkgMode.${values.mode}`);
     if (id === "cleanup") return t2(values.cleanup ? "settings.on" : "settings.off");
+    if (id === "captcha") return values.captcha.key ? `${t2(`settings.captcha.${values.captcha.provider}`)} · ${mask(values.captcha.key)}` : t2("add.notSet");
+    if (id === "hosts") return t2(values.tryUnsupported ? "settings.on" : "settings.off");
     if (id === "qbittorrent") return values.services.address || t2("add.notSet");
     if (SERVICES.includes(id)) {
       const key = values.services[id];
@@ -132,6 +138,15 @@ import { LEVELS } from './haptics.js';
     if (id === "cleanup") return [
       { key: "on", label: t2("settings.on"), value: true },
       { key: "off", label: t2("settings.off"), detail: t2("settings.cleanupOffDetail"), value: false }
+    ];
+    if (id === "hosts") return [
+      { key: "on", label: t2("settings.on"), value: true, detail: t2("settings.tryUnsupportedOn") },
+      { key: "off", label: t2("settings.off"), value: false, detail: t2("settings.tryUnsupportedOff") }
+    ];
+    if (id === "captcha") return [
+      { key: "2captcha", label: t2("settings.captcha.2captcha"), value: "2captcha" },
+      { key: "capsolver", label: t2("settings.captcha.capsolver"), value: "capsolver" },
+      { key: "key", action: "file", label: t2("settings.captchaKey"), valueText: values.captcha.key ? mask(values.captcha.key) : t2("add.notSet"), field: "turnstileKey", initial: values.captcha.key }
     ];
     if (SERVICES.includes(id)) return serviceRows(id, values, t2);
     return [];
@@ -199,6 +214,16 @@ import { LEVELS } from './haptics.js';
       eyebrow: t2("settings.cleanupSide"),
       big: t2(chosen ? "settings.on" : "settings.off"),
       small: t2(chosen ? "settings.cleanupSideOn" : "settings.cleanupSideOff")
+    };
+    if (id === "hosts") return {
+      eyebrow: t2("settings.tryUnsupportedSide"),
+      big: t2(chosen ? "settings.on" : "settings.off"),
+      small: t2(chosen ? "settings.tryUnsupportedSideOn" : "settings.tryUnsupportedSideOff")
+    };
+    if (id === "captcha") return {
+      eyebrow: t2("settings.captcha"),
+      big: t2(`settings.captcha.${chosen || "2captcha"}`),
+      small: t2(chosen ? "settings.captchaSet" : "settings.captchaNeeds")
     };
     if (id === "qbittorrent") {
       const { address, user } = values.services;
