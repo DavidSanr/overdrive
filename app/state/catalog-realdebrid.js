@@ -1,6 +1,7 @@
 import { createRealDebrid } from './realdebrid.js';
 import { refreshRealDebrid } from './device-login.js';
 import { webURL } from './download-sources.js';
+import { TORBOX_ONLY_HOSTS } from './catalog-torbox.js';
 import { triesUnsupported } from './try-unsupported.js';
 
 function createCatalogRealDebridResolver({ http, getSettings, saveSettings, fallback, tryUnsupported = triesUnsupported,
@@ -41,6 +42,12 @@ function createCatalogRealDebridResolver({ http, getSettings, saveSettings, fall
       // setting on, the attempt is made for both, and a refusal falls back like any other.
       if (!listed && !tryUnsupported())
         return fallback.resolve(release, context);
+      // The hosts only TorBox covers (a page nothing without a browser passes) are left to it: an
+      // attempt here would just be refused first, since Real-Debrid's list carries none of them.
+      if (!listed && settings.torbox && TORBOX_ONLY_HOSTS.some(value => host === value || host.endsWith(`.${value}`))) {
+        log(`[realdebrid-auto] ${host} needs TorBox, which is set up; leaving it there`);
+        return fallback.resolve(release, context);
+      }
       if (!listed)
         log(`[realdebrid-auto] ${host} is ${domain ? 'not supported or down' : 'not in the list'} at Real-Debrid; trying it anyway`);
     } catch (error) {

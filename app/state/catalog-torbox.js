@@ -115,4 +115,4 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now, t
   return { resolve };
 }
 
-export { createCatalogTorboxResolver, matchingHost };
+export { ALWAYS as TORBOX_ONLY_HOSTS, createCatalogTorboxResolver, matchingHost };

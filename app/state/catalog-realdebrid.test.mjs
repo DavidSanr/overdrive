@@ -143,3 +143,15 @@ test('with the setting on, a refused conversion still falls back to the source',
   assert.equal(f.calls.filter(c => c.kind === 'prepare').length, 1);
   assert.equal(f.originals.length, 1);
 });
+test('a host only TorBox covers is left to TorBox when it is set up, even with the setting on', async () => {
+  const f = fixture({ rows: {}, tries: true });
+  f.setSettings({ realdebrid: 'test-token', torbox: 'torbox-key' });
+  const page = { url: 'https://vikingfile.com/f/DB0FUiavLg', filename: 'game.pkg' };
+  assert.equal((await f.resolve(page, { catalog: true })).url, page.url);
+  assert.equal(f.calls.filter(c => c.kind === 'prepare').length, 0);
+  assert.equal(f.originals.length, 1);
+  // Without a TorBox key the attempt is still made: Real-Debrid may take a host it now leaves out.
+  const alone = fixture({ rows: {}, tries: true });
+  await alone.resolve(page, { catalog: true });
+  assert.equal(alone.calls.filter(c => c.kind === 'prepare').length, 1);
+});
