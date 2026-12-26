@@ -11,7 +11,7 @@ import { cancellation } from '../state/download-sources.js';
 import { downloadRoot } from '../state/download-root.js';
 import { downloadQueue, storageRoots } from '../state/downloads.js';
 import { formatBytes } from '../state/size.js';
-import { createApibaySource, createTorrentSearch, speedClass } from '../state/torrent-search.js';
+import { createApibaySource, createSolidtorrentSource, createTorrentSearch, speedClass } from '../state/torrent-search.js';
 import { addTorrent, hasService, prepareTorrent } from '../state/torrent-download.js';
 import { Button2 } from '../ui/Button.jsx';
 import { ButtonHints } from '../ui/ButtonHints.jsx';
@@ -67,7 +67,7 @@ import { FocusScope, Http, ScrollView, Text, View, useIsFocused } from '@ps5-rea
 
   function TorrentsScreen({ onBack, onOpenSettings, onOpenDownloads }) {
     const t2 = useT();
-    const [service] = (0, useState)(() => createTorrentSearch({ sources: [createApibaySource({ http: Http })] }));
+    const [service] = (0, useState)(() => createTorrentSearch({ sources: [createApibaySource({ http: Http }), createSolidtorrentSource({ http: Http })] }));
     const [query, setQuery] = (0, useState)("");
     const [state, setState] = (0, useState)({ searching: false, searched: false, results: [], errors: [] });
     const [dialog, setDialog] = (0, useState)(null);

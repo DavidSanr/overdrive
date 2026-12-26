@@ -86,6 +86,82 @@ function createApibaySource({ http, baseUrls = APIBAY } = {}) {
   return { ...source, search };
 }
 
+var SOLID_GAMES_CATEGORY = 1;
+var SOLID_PS5_SUBCATEGORY = 11;
+
+// One SolidTorrents row, or null for the no-results sentinel and anything malformed.
+function solidEntry(row, source) {
+  const title = String(row?.title ?? "").trim();
+  if (!title || PC_RELEASE.test(title)) return null;
+  // Its own PS5 mark counts even when the title carries no label.
+  if (!PS4_OR_PS5.test(title) && Number(row.subCategory) !== SOLID_PS5_SUBCATEGORY) return null;
+  const hash = String(row.infohash ?? "").toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(hash) || hash === ZERO_HASH) return null;
+  return {
+    hash,
+    title,
+    size: Number(row.size) || 0,
+    seeds: Number(row.seeders) || 0,
+    peers: Number(row.leechers) || 0,
+    added: Date.parse(row.createdAt) || Date.parse(row.updatedAt) || 0,
+    magnet: magnetFrom(hash, title),
+    source: source.id,
+    sourceName: source.name,
+    page: ""
+  };
+}
+
+// The site moved its API to Bitsearch and redirects there; the old name stays as a mirror, since
+// both speak the same JSON.
+var SOLIDTORRENTS = ["https://bitsearch.eu", "https://solidtorrents.to"];
+
+// A wait that cancelling the search ends early.
+var pause = (ms, signal) => new Promise((resolve2) => {
+  const finish = () => {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", finish);
+    resolve2();
+  };
+  const timer = setTimeout(finish, ms);
+  signal?.addEventListener("abort", finish);
+  if (signal?.aborted) finish();
+});
+
+// Bitsearch's JSON API (SolidTorrents' engine, same path), no key needed. It rate-limits hard,
+// so a 429 gets one later retry.
+function createSolidtorrentSource({ http, baseUrls = SOLIDTORRENTS, retryMs = 1500 } = {}) {
+  if (!http) throw new Error("Bitsearch needs the console's Http.");
+  const source = { id: "bitsearch", name: "Bitsearch" };
+  async function search(query, { signal } = {}) {
+    let failure = null;
+    for (const base of baseUrls) {
+      if (signal?.aborted) throw new Error("Cancelled.");
+      try {
+        const request = () => http.request(`${base}/api/v1/search?q=${encodeURIComponent(query)}&category=${SOLID_GAMES_CATEGORY}`, {
+          signal,
+          maxBytes: 4 * 1024 * 1024,
+          headers: { Accept: "application/json" }
+        });
+        let response = await request();
+        if (response.status === 429) {
+          await pause(retryMs, signal);
+          if (signal?.aborted) throw new Error("Cancelled.");
+          response = await request();
+        }
+        if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
+        const body = await response.json();
+        if (!Array.isArray(body?.results)) throw new Error("Invalid response from Bitsearch.");
+        return body.results.map((row) => solidEntry(row, source)).filter(Boolean);
+      } catch (error2) {
+        if (signal?.aborted) throw error2;
+        failure = error2;
+      }
+    }
+    throw failure ?? new Error("Bitsearch did not answer.");
+  }
+  return { ...source, search };
+}
+
 // Every source answers the same query; the lists merge by hash (the same swarm, whichever site
 // named it), the strongest seeds win, and a source that failed is a line under the results, not
 // a failed search.
@@ -117,4 +193,4 @@ function createTorrentSearch({ sources }) {
   return { sources: list, search };
 }
 
-export { TRACKERS, createApibaySource, createTorrentSearch, magnetFrom, speedClass };
+export { TRACKERS, createApibaySource, createSolidtorrentSource, createTorrentSearch, magnetFrom, speedClass };

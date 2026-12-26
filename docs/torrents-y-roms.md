@@ -10,10 +10,14 @@ PlayStation, solo releases marcadas PS4 o PS5) y ordena por semillas. Al elegir 
 magnet va a la cuenta debrid, que lo baja en sus servidores y devuelve un enlace directo; el
 archivo más grande de la release es el que se encola. También se puede pegar un magnet a mano.
 
+Fuentes: **Bitsearch** (la API que era de SolidTorrents; su marca de PS5 vale por sí sola) y **The Pirate Bay** como respaldo.
+
 Overdrive no trae cliente de torrents: sin una cuenta configurada la pestaña lo dice y ofrece ir a
 los servicios. Una release que la cuenta no pueda preparar se informa con el motivo del servicio,
 y la cuenta se recorre en el orden en que la app ya confía: Real-Debrid, TorBox y Premiumize, cada
 una solo si tiene clave guardada.
+
+ext.to queda afuera por ahora: su página, su ruta de API y su dominio alterno responden "Just a moment" de Cloudflare (también a través de un proxy de lectura), que la consola no puede pasar.
 
 ## ROMs
 
@@ -43,7 +47,7 @@ le ponga un tope de tamaño; si la cuenta lo rechaza, la descarga sigue su camin
 listas se actualizan a mano y van atrasadas respecto de los sitios, así que el intento suele ser
 la diferencia entre convertir y abrir el navegador; apagado, esos hosts van derecho a su página.
 
-Vikingfile, Buzzheavier y Akirabox se convierten siempre por TorBox (Real-Debrid no lista ninguno de los tres, as� que con cuenta de TorBox ni se intenta por ah�), con el ajuste encendido o
+Vikingfile, Buzzheavier y Akirabox se convierten siempre por TorBox (Real-Debrid no lista ninguno de los tres, as� que con cuenta de TorBox ni se intenta por ah�), con el ajuste encendido o
 apagado, porque su página pide un captcha Turnstile que la consola no puede resolver. El tope por
 archivo lo publica TorBox: 100 GB en Vikingfile, 200 GB en Buzzheavier y 20 GB en Akirabox
 (diciembre de 2026). Sin cuenta de TorBox esos hosts siguen abriendo el navegador.
