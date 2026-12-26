@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "PKG sudah siap, tetapi tidak bisa dipasang otomatis: tidak ada pemuat payload di port 9021",
   "errors.missingParts": "Sumber ini kekurangan bagian",
   "errors.needsBrowser": "Sumber ini memerlukan browser web",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "Tidak ada koneksi ke server",
   "errors.noMemory": "Memori tidak cukup untuk mengekstrak",
   "errors.noSpace": "Ruang bebas tidak cukup",

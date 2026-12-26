@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "PKG تیار ہے لیکن خود بخود انسٹال نہیں ہو سکا: پورٹ 9021 پر کوئی پے لوڈ لوڈر نہیں ہے",
   "errors.missingParts": "اس ذریعے میں حصے کم ہیں",
   "errors.needsBrowser": "اس ذریعے کو ویب براؤزر کی ضرورت ہے",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "سرور سے کوئی رابطہ نہیں",
   "errors.noMemory": "ایکسٹریکٹ کرنے کے لیے کافی میموری نہیں ہے",
   "errors.noSpace": "کافی خالی جگہ نہیں",

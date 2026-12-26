@@ -14,8 +14,8 @@ import {createFreeHostResolver} from './free-host-download.js';
   var hosts2 = {
     akirabox: ["akirabox.com", "akirabox.to"],
     mediafire: ["mediafire.com"],
-    buzzheavier: ["buzzheavier.com"],
-    vikingfile: ["vikingfile.com", "vik1ngfile.site", "vik1ngf1le.online"],
+    buzzheavier: ["buzzheavier.com", "bzzhr.to", "bzzhr.co"],
+    vikingfile: ["vikingfile.com", "vik1ngfile.site", "vik1ngf1le.online", "vikingf1le.us.to"],
     datanodes: ["datanodes.to", "datanodes.co"],
     filekeeper: ["filekeeper.net"]
   };
@@ -62,8 +62,11 @@ import {createFreeHostResolver} from './free-host-download.js';
     const tag = (html.match(/<a\b[^>]*>/gi) || []).find((value) => attribute(value, "id") === id);
     return tag && attribute(tag, "href");
   }
+  var BROWSER_CHECK = "Browser verification required. Open the source, then enter its final file URL.";
+  var TORBOX_CHECK = "This host needs a browser check. Add a TorBox account (it converts these hosts), or open the source and enter its file link.";
+  var TORBOX_KINDS = ["vikingfile", "buzzheavier", "akirabox"];
   var BrowserRequired = class extends Error {
-    constructor(url, message = "Browser verification required. Open the source, then enter its final file URL.") {
+    constructor(url, message = BROWSER_CHECK) {
       super(message);
       this.name = "BrowserRequired";
       this.url = webURL(url).url;
@@ -157,7 +160,17 @@ import {createFreeHostResolver} from './free-host-download.js';
       if (!candidate) throw new BrowserRequired(url);
       return direct(absolute(candidate, base), signal);
     }
-    return { resolve: resolve2 };
+    // options.torbox: catalog-torbox.js already had an account to try, so adding one is no way out.
+    async function resolve3(release, options = {}) {
+      try {
+        return await resolve2(release, options);
+      } catch (error) {
+        if (error instanceof BrowserRequired && error.message === BROWSER_CHECK && !options.directURL && !options.torbox &&
+            TORBOX_KINDS.includes(sourceKind(release))) error.message = TORBOX_CHECK;
+        throw error;
+      }
+    }
+    return { resolve: resolve3 };
   }
   function cancellation() {
     const listeners4 = /* @__PURE__ */ new Set();

@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "حزمة PKG جاهزة لكن تعذّر تثبيتها تلقائيًا: لا يوجد محمّل حمولات على المنفذ 9021",
   "errors.missingParts": "هذا المصدر تنقصه أجزاء",
   "errors.needsBrowser": "هذا المصدر يحتاج متصفح ويب",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "لا يوجد اتصال بالخادم",
   "errors.noMemory": "الذاكرة غير كافية للاستخراج",
   "errors.noSpace": "لا توجد مساحة حرة كافية",

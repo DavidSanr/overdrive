@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "PKG 已就绪，但无法自动安装：端口 9021 上没有载荷加载器",
   "errors.missingParts": "此来源缺少部分文件",
   "errors.needsBrowser": "此来源需要网页浏览器",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "无法连接到服务器",
   "errors.noMemory": "内存不足，无法解压",
   "errors.noSpace": "可用空间不足",

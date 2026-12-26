@@ -271,6 +271,7 @@
     "errors.pkgNoLoader": "فایل PKG آماده است اما به‌طور خودکار نصب نشد: هیچ بارگذار پی‌لودی روی پورت 9021 نیست",
     "errors.missingParts": "این منبع بخش‌هایی کم دارد",
     "errors.needsBrowser": "این منبع به مرورگر وب نیاز دارد",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
     "errors.noConnection": "اتصال به سرور برقرار نیست",
     "errors.noMemory": "حافظهٔ کافی برای استخراج نیست",
     "errors.noSpace": "فضای آزاد کافی نیست",

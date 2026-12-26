@@ -350,6 +350,7 @@
     "errors.pkgNoLoader": "The PKG is ready but couldn't be installed automatically: no payload loader on port 9021",
     "errors.missingParts": "This source is missing parts",
     "errors.needsBrowser": "This source needs a web browser",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
     "errors.noConnection": "No connection to the server",
     "errors.noMemory": "Not enough memory to extract",
     "errors.noSpace": "Not enough free space",

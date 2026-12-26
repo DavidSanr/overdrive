@@ -188,6 +188,42 @@ test('with the setting on, an offline or unlisted host is tried anyway', async (
   }
 });
 
+const VIKING = 'https://vikingfile.com/f/Ab01234567';
+const VIKING_LIMIT = 107374182400;
+const vikingRows = [{ name: 'ViKiNG FiLE', domains: ['vikingfile.com', 'vikingf1le.us.to', 'vik1ngfile.site'],
+  status: true, per_link_size_limit: VIKING_LIMIT }];
+const viking = sizeBytes => ({ ...release(), url: VIKING, browserUrl: VIKING, sizeBytes });
+
+test('a vikingfile page converts through TorBox with the setting off', async () => {
+  const h = harness({ entries: vikingRows });
+  const { result, skip } = await resolveWithSkip(h, viking(999));
+  assert.equal(result.url, CDN);
+  assert.equal(h.prepared[0].url, VIKING);
+  assert.equal(h.originals.length, 0);
+  assert.equal(skip, undefined);
+  assert.ok(h.logs.includes('[torbox-auto] vikingfile.com needs the browser on its own; converting through TorBox'));
+});
+
+test('a vikingfile file over the host cap is skipped with the setting off and converted with it on', async () => {
+  const off = harness({ entries: vikingRows });
+  const { result, skip } = await resolveWithSkip(off, viking(VIKING_LIMIT + 1));
+  assert.equal(result.original, true);
+  assert.equal(off.prepared.length, 0);
+  assert.deepEqual(skip, { reason: 'size', host: 'vikingfile.com', limitBytes: VIKING_LIMIT });
+  const on = harness({ entries: vikingRows, tries: true });
+  assert.equal((await on.resolve(viking(VIKING_LIMIT + 1), { catalog: true })).url, CDN);
+  assert.equal(on.prepared[0].url, VIKING);
+});
+
+test('an unrelated host with no entry falls back untouched with the setting off', async () => {
+  const h = harness({ entries: vikingRows }), entry = release();
+  const { result, skip } = await resolveWithSkip(h, entry);
+  assert.equal(result.original, true);
+  assert.equal(h.originals[0].value, entry);
+  assert.equal(h.prepared.length, 0);
+  assert.equal(skip, undefined);
+});
+
 test('with the setting on, a file over the host cap is still offered to TorBox', async () => {
   const capped = [{ name: 'Data Nodes', domains: ['datanodes.to'], status: true, per_link_size_limit: 500 }];
   const h = harness({ entries: capped, tries: true });

@@ -43,6 +43,11 @@ le ponga un tope de tamaño; si la cuenta lo rechaza, la descarga sigue su camin
 listas se actualizan a mano y van atrasadas respecto de los sitios, así que el intento suele ser
 la diferencia entre convertir y abrir el navegador; apagado, esos hosts van derecho a su página.
 
+Vikingfile, Buzzheavier y Akirabox se convierten siempre por TorBox, con el ajuste encendido o
+apagado, porque su página pide un captcha Turnstile que la consola no puede resolver. El tope por
+archivo lo publica TorBox: 100 GB en Vikingfile, 200 GB en Buzzheavier y 20 GB en Akirabox
+(diciembre de 2026). Sin cuenta de TorBox esos hosts siguen abriendo el navegador.
+
 ## DataNodes sin navegador
 
 DataNodes publica el mismo formulario con cuenta atrás que FileKeeper (las dos corren el mismo

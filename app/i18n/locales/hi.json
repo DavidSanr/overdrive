@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "PKG तैयार है, लेकिन अपने आप इंस्टॉल नहीं हो सका: पोर्ट 9021 पर कोई पेलोड लोडर नहीं है",
   "errors.missingParts": "इस स्रोत में भाग कम हैं",
   "errors.needsBrowser": "यह स्रोत एक वेब ब्राउज़र की आवश्यकता है",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "सर्वर से कोई कनेक्शन नहीं",
   "errors.noMemory": "एक्सट्रैक्ट करने के लिए पर्याप्त मेमोरी नहीं है",
   "errors.noSpace": "पर्याप्त खाली स्थान नहीं",

@@ -6,6 +6,9 @@ import { triesUnsupported } from './try-unsupported.js';
 
 const HOSTERS = 'https://api.torbox.app/v1/api/webdl/hosters';
 const HOST_TTL = 5 * 60e3;
+// Their own pages ask for a browser check the app cannot pass: TorBox is the only path to the file,
+// so these convert whenever TorBox lists them as up, whatever the tryUnsupported setting says.
+const ALWAYS = ['vikingfile.com', 'vikingf1le.us.to', 'vik1ngfile.site', 'buzzheavier.com', 'bzzhr.to', 'bzzhr.co', 'akirabox.to', 'akirabox.com'];
 
 function matchingHost(rows, host) {
   return rows.find(row => Array.isArray(row?.domains) && row.domains.some(value => {
@@ -51,12 +54,15 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now, t
     // Captured/manual links and split manifests retain their explicit route.
     if (!context.catalog || !key || context.directURL || release.manifestUrl ||
         release.headers && Object.keys(release.headers).length) return fallback.resolve(release, context);
+    // Tells the source resolver an account exists, so its browser message does not ask for one.
+    context = { ...context, torbox: true };
     const url = release.browserUrl || release.url;
-    let host, entry;
+    let host, entry, always;
     try {
       host = webURL(url).host;
       entry = matchingHost(await hosters(context.signal), host);
       const listed = Boolean(entry) && entry.status === true;
+      always = listed && Boolean(matchingHost([{ domains: ALWAYS }], host));
       // The published list trails the hosts, and a domain marked down often works anyway: with the
       // setting on, the attempt is made for both, and a refusal is reported like any other failure.
       if (!listed && !tryUnsupported()) {
@@ -79,6 +85,7 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now, t
       return skipped(release, context, { reason: 'size', host, limitBytes });
     }
     if (limitBytes) log(`[torbox-auto] ${host} links are limited to ${limitBytes} bytes at TorBox; trying the ${release.sizeBytes} byte file anyway`);
+    if (always) log(`[torbox-auto] ${host} needs the browser on its own; converting through TorBox`);
     let reason = 'failed';
     try {
       log(`[torbox-auto] Preparing ${host} through TorBox`);

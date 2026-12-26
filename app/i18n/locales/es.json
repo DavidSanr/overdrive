@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "El PKG está listo, pero no se pudo instalar automáticamente: no hay cargador de payloads en el puerto 9021",
   "errors.missingParts": "A esta fuente le faltan partes",
   "errors.needsBrowser": "Esta fuente necesita un navegador web",
+  "errors.needsTorbox": "Este host pide una verificación del navegador. TorBox lo convierte: agregá la cuenta en Descargas → Servicios debrid, o abrí la fuente y pegá el enlace del archivo.",
   "errors.noConnection": "Sin conexión al servidor",
   "errors.noMemory": "No hay memoria suficiente para extraer",
   "errors.noSpace": "Espacio libre insuficiente",

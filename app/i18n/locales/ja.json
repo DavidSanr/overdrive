@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "PKGの準備はできていますが、自動でインストールできませんでした：ポート9021にペイロードローダーがありません",
   "errors.missingParts": "この入手元にはパートが足りません",
   "errors.needsBrowser": "この入手元にはWebブラウザが必要です",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "サーバーに接続できません",
   "errors.noMemory": "展開に必要なメモリが足りません",
   "errors.noSpace": "空き容量が足りません",

@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "O PKG está pronto, mas não pôde ser instalado automaticamente: não há carregador de payload na porta 9021",
   "errors.missingParts": "Faltam partes nesta fonte",
   "errors.needsBrowser": "Esta fonte precisa de navegador web",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "Sem conexão com o servidor",
   "errors.noMemory": "Memória insuficiente para extrair",
   "errors.noSpace": "Espaço livre insuficiente",

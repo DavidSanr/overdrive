@@ -273,6 +273,7 @@
     "errors.pkgNoLoader": "De PKG staat klaar, maar kon niet automatisch worden geïnstalleerd: geen payloadlader op poort 9021",
     "errors.missingParts": "Deze bron mist enkele delen",
     "errors.needsBrowser": "Voor deze bron is een webbrowser nodig",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
     "errors.noConnection": "Geen verbinding met de server",
     "errors.noMemory": "Onvoldoende geheugen om het archief uit te pakken",
     "errors.noSpace": "Onvoldoende vrije ruimte",

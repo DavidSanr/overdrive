@@ -271,6 +271,7 @@
   "errors.pkgNoLoader": "PKG готов, но установить его автоматически не удалось: на порту 9021 нет загрузчика пейлоадов",
   "errors.missingParts": "В этом источнике не хватает частей",
   "errors.needsBrowser": "Этот источник требует веб-браузер",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "Нет соединения с сервером",
   "errors.noMemory": "Недостаточно памяти для распаковки",
   "errors.noSpace": "Недостаточно свободного места",

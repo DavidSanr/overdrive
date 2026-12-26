@@ -39,6 +39,8 @@ import { t } from '../i18n/core.js';
     // fails with the same words; that one is downloaded again.
     [/^(?:Incomplete RAR archive or missing volume|Missing first RAR volume)\.$/, "missingParts", "otherSource", "set"],
     [/missing volume|damaged RAR|cannot read the RAR/i, "damaged", "restartFromZero"],
+    // A host whose page needs a check no browser-less path can pass, with TorBox the way around it.
+    [/needs a browser check/i, "needsTorbox", "openSource"],
     [/browser verification/i, "needsBrowser", "openSource"],
     [/interrupted/i, "interrupted", "resume"],
     [/space/i, "noSpace", "freeThenRetry"],

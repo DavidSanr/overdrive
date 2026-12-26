@@ -350,6 +350,7 @@
     "errors.pkgNoLoader": "PKG jest gotowe, ale nie dało się go zainstalować automatycznie: brak loadera payloadów na porcie 9021",
     "errors.missingParts": "W tym źródle brakuje części",
     "errors.needsBrowser": "To źródło wymaga przeglądarki internetowej",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
     "errors.noConnection": "Brak połączenia z serwerem",
     "errors.noMemory": "Za mało pamięci, by rozpakować",
     "errors.noSpace": "Za mało wolnego miejsca",

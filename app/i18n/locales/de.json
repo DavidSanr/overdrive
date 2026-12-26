@@ -270,6 +270,7 @@
   "errors.pkgNoLoader": "Das PKG ist bereit, ließ sich aber nicht automatisch installieren: kein Payload-Loader auf Port 9021",
   "errors.missingParts": "Dieser Quelle fehlen Teile",
   "errors.needsBrowser": "Diese Quelle benötigt einen Webbrowser",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "Keine Verbindung zum Server",
   "errors.noMemory": "Nicht genug Speicher zum Entpacken",
   "errors.noSpace": "Nicht genug Speicherplatz",

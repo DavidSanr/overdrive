@@ -273,6 +273,7 @@
   "errors.pkgNoLoader": "PKG 已準備完成，但無法自動安裝：連接埠 9021 上沒有 Payload Loader。",
   "errors.missingParts": "此來源缺少部分檔案",
   "errors.needsBrowser": "此來源需要網頁瀏覽器",
+  "errors.needsTorbox": "This host needs a browser check. TorBox converts it: add the account in Downloads → Debrid services, or open the source and paste its file link.",
   "errors.noConnection": "無法連線至伺服器",
   "errors.noMemory": "記憶體不足，無法解壓縮",
   "errors.noSpace": "可用空間不足",
