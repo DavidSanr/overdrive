@@ -35,10 +35,28 @@ cachean seis horas; la descarga en sí es un trabajo normal de la cola, con paus
 borrado. Un título recompilado (Conker, SM64, Banjo) quiere su propia ROM copiada dentro de su
 carpeta: la pestaña guarda en la carpeta del emulador y el archivo se puede mover desde **Archivos**.
 
+## Hosts fuera de la lista
+
+**Ajustes → Descargas → Hosts fuera de la lista**, apagado por defecto. Con esto encendido, un
+enlace se le ofrece igual a la cuenta aunque la lista del servicio no lo traiga, lo marque caído o
+le ponga un tope de tamaño; si la cuenta lo rechaza, la descarga sigue su camino de siempre. Las
+listas se actualizan a mano y van atrasadas respecto de los sitios, así que el intento suele ser
+la diferencia entre convertir y abrir el navegador; apagado, esos hosts van derecho a su página.
+
+## DataNodes sin navegador
+
+DataNodes publica el mismo formulario con cuenta atrás que FileKeeper (las dos corren el mismo
+motor de descarga), así que el resolver nativo de FileKeeper lo atiende: cookie del selector,
+espera de la cuenta atrás, POST del formulario y validación del archivo publicado del otro lado.
+Cuando la página pone un captcha o un gateway responde 503, se sigue pidiendo el navegador como
+antes.
+
 ## Archivos nuevos
 
 - `app/state/torrent-search.js` y su test: la búsqueda en el índice y el filtro PlayStation.
 - `app/state/torrent-download.js`: preparar el magnet con la cuenta y encolarlo.
 - `app/state/roms.js` y su test: colecciones, filtro de extensiones, búsqueda sin acentos y carpeta
   destino.
+- `app/state/try-unsupported.js`: el ajuste de hosts fuera de la lista.
 - `app/torrents/TorrentsScreen.jsx` y `app/roms/RomsScreen.jsx`: las dos pestañas.
+

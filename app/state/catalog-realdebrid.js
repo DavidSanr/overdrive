@@ -1,8 +1,9 @@
 import { createRealDebrid } from './realdebrid.js';
 import { refreshRealDebrid } from './device-login.js';
 import { webURL } from './download-sources.js';
+import { triesUnsupported } from './try-unsupported.js';
 
-function createCatalogRealDebridResolver({ http, getSettings, saveSettings, fallback,
+function createCatalogRealDebridResolver({ http, getSettings, saveSettings, fallback, tryUnsupported = triesUnsupported,
   now = Date.now, log = message => console.log(message), createClient }) {
   let cached = {}, expires = 0, cachedKey;
 
@@ -35,8 +36,13 @@ function createCatalogRealDebridResolver({ http, getSettings, saveSettings, fall
       }
       const domain = Object.keys(cached).find(value => /^[a-z0-9][a-z0-9.-]*\.[a-z0-9]+$/.test(value) &&
         (host === value || host.endsWith(`.${value}`)));
-      if (!domain || cached[domain]?.supported !== 1 || cached[domain]?.status !== 'up')
+      const listed = domain && cached[domain]?.supported === 1 && cached[domain]?.status === 'up';
+      // The list trails the hosts, and a domain it marks down is often converted anyway: with the
+      // setting on, the attempt is made for both, and a refusal falls back like any other.
+      if (!listed && !tryUnsupported())
         return fallback.resolve(release, context);
+      if (!listed)
+        log(`[realdebrid-auto] ${host} is ${domain ? 'not supported or down' : 'not in the list'} at Real-Debrid; trying it anyway`);
     } catch (error) {
       if (context.signal?.aborted || error.name === 'AbortError') throw error;
       cached = {}; cachedKey = settings.realdebrid; expires = now() + 30e3;

@@ -16,6 +16,7 @@ import { useNavActions } from '../state/nav.jsx';
 import { setService, useServices } from '../state/download-services.js';
 import { setSpeedLimit, useSpeedLimit } from '../state/speed-limit.js';
 import { setDeletePackages, useDeletePackages } from '../state/package-cleanup.js';
+import { setTryUnsupported, useTryUnsupported } from '../state/try-unsupported.js';
 import { setDownloadRoot, useDownloadRoot } from '../state/download-root.js';
 import { storageRoots } from '../state/downloads.js';
 import { setPkgMode, usePkgMode } from '../state/pkg-mode.js';
@@ -66,6 +67,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
     const root = useDownloadRoot();
     const mode = usePkgMode();
     const cleanup = useDeletePackages();
+    const tryUnsupported = useTryUnsupported();
     const vibration = useVibrationLevel();
     const [drives] = useState(() => {
       let roots = [];
@@ -84,7 +86,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
         }
       });
     });
-    return { services, limit, root, mode, cleanup, vibration, choice: languageChoice(), drives };
+    return { services, limit, root, mode, cleanup, tryUnsupported, vibration, choice: languageChoice(), drives };
   }
 
   // A tile: its mark, its name, the value it has now, and the chevron into its page.
@@ -289,6 +291,7 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
         else if (id === "disk") setDownloadRoot(row.value === "auto" ? null : row.value);
         else if (id === "pkg") setPkgMode(row.value);
         else if (id === "cleanup") setDeletePackages(row.value);
+          else if (id === "hosts") setTryUnsupported(row.value);
         return;
       }
       if (row.phone) return setDialog({ type: "phone", service: row.phone, index });

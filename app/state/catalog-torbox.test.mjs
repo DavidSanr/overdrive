@@ -8,7 +8,7 @@ const release = () => ({ id: 'catalog-release', url: PAGE, browserUrl: PAGE,
   filename: 'catalog-game.binary', format: 'binary', archivePassword: 'example', sizeBytes: 999 });
 const rows = status => [{ name: 'Data Nodes', domains: ['datanodes.to'], status }];
 
-function harness({ entries = rows(true), hostError = false, key = 'test-key', prepareError, now = () => 1000 } = {}) {
+function harness({ entries = rows(true), hostError = false, key = 'test-key', prepareError, tries = false, now = () => 1000 } = {}) {
   const calls = [], originals = [], prepared = [], logs = [];
   let currentKey = key;
   const http = { async request(url, options) {
@@ -20,7 +20,7 @@ function harness({ entries = rows(true), hostError = false, key = 'test-key', pr
     originals.push({ value, context });
     return { url: value.url, original: true };
   } };
-  const resolver = createCatalogTorboxResolver({ http, fallback, now,
+  const resolver = createCatalogTorboxResolver({ http, fallback, now, tryUnsupported: () => tries,
     getKey: () => currentKey, log: message => logs.push(message),
     createClient: token => ({ async prepare(url, context) {
       prepared.push({ token, url, context });
@@ -177,4 +177,20 @@ test('other conversion failures and offline hosts report their reason without er
 test('hosts TorBox does not support and releases without a key report nothing', async () => {
   assert.equal((await resolveWithSkip(harness({ entries: [] }), release())).skip, undefined);
   assert.equal((await resolveWithSkip(harness({ key: '' }), release())).skip, undefined);
+});
+
+test('with the setting on, an offline or unlisted host is tried anyway', async () => {
+  for (const entries of [rows(false), []]) {
+    const h = harness({ entries, tries: true });
+    assert.deepEqual(await h.resolve(release(), { catalog: true }), { url: CDN, rejectHtml: true, expectedBytes: 1234, viaTorbox: true });
+    assert.equal(h.prepared.length, 1);
+    assert.equal(h.originals.length, 0);
+  }
+});
+
+test('with the setting on, a file over the host cap is still offered to TorBox', async () => {
+  const capped = [{ name: 'Data Nodes', domains: ['datanodes.to'], status: true, per_link_size_limit: 500 }];
+  const h = harness({ entries: capped, tries: true });
+  assert.deepEqual(await h.resolve(release(), { catalog: true }), { url: CDN, rejectHtml: true, expectedBytes: 1234, viaTorbox: true });
+  assert.equal(h.prepared.length, 1);
 });

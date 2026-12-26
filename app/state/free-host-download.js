@@ -192,10 +192,12 @@ export function createFreeHostResolver({http, webURL, absolute, attribute, Brows
       if (!response.ok) throw new BrowserRequired(page);
       if (/cf-turnstile|g-recaptcha|h-captcha|cf-chl-|name=["'](?:cf-turnstile-response|g-recaptcha-response)/i.test(markup))
         throw new BrowserRequired(page);
-      let selected = kind === 'filekeeper' ? countdownForm(markup, target, code) : null;
+      // FileKeeper and DataNodes publish the same countdown form; anything else needs a plain form.
+      const countdownHost = kind === 'filekeeper' || kind === 'datanodes';
+      let selected = countdownHost ? countdownForm(markup, target, code) : null;
       if (!selected) selected = form(markup, target, code);
       const publishedForm = Boolean(selected);
-      if (!selected && kind === 'filekeeper' && stage === 0) {
+      if (!selected && countdownHost && stage === 0) {
         // Preserve the file-code form supported by FileKeeper when its button
         // is assembled in JavaScript instead of a server-rendered form.
         selected = {target: page, fields: {op: 'download2', id: code, rand: '', referer: '', method_free: '', down_direct: '1'}};
@@ -208,7 +210,7 @@ export function createFreeHostResolver({http, webURL, absolute, attribute, Brows
         console.log('[sources]', kind, '- waiting free-download countdown:', seconds, 'seconds');
         await pause(seconds * 1000, signal); stopped(signal); waited = true;
       }
-      if (kind === 'filekeeper' && stage === 0 && !publishedForm) {
+      if (countdownHost && stage === 0 && !publishedForm) {
         // FileKeeper also accepts its final form as query parameters. Keep
         // that path for hosts that ignore a POST body, then try the form.
         const shortcut = `${page.split('#')[0]}${page.includes('?') ? '&' : '?'}${encodeForm(selected.fields)}`;
