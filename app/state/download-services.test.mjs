@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import test from 'node:test';
 
-register(new URL('./download-queue-test-loader.mjs', import.meta.url), import.meta.url);
+register(new URL('./settings-fs-loader.mjs', import.meta.url), import.meta.url);
 const {serviceAddress} = await import('./download-services.js');
+const services = await import('./download-services.js');
+const {saveList, loadList} = await import('./saved.js');
 
 // The setup the Downloads page offers (issues #20, #89): each user's own key and client address.
 // An address is saved as a URL the clients can call, and refused before it is if it is not one.
@@ -23,4 +25,15 @@ test('what is not an address is refused', () => {
   assert.throws(() => serviceAddress('two words'), /host:port/);
   assert.throws(() => serviceAddress('ftp://host:21'), /host:port/);
   assert.throws(() => serviceAddress('http://'), /host:port/);
+});
+
+// The background service runs long before a key is typed, and it is the process that resolves a
+// download: its getters read the file, never a copy from when it started.
+test('a key saved by another process is seen at once', () => {
+  saveList('settings.json', 'settings', {torboxKey: 'from-the-tv'});
+  assert.equal(services.torbox(), 'from-the-tv');
+  assert.equal(services.services().torbox, 'from-the-tv');
+  saveList('settings.json', 'settings', {});
+  assert.equal(services.torbox(), null);
+  assert.deepEqual(loadList('settings.json', 'settings'), {});
 });

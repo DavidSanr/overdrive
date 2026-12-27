@@ -10,7 +10,11 @@ const HOST_TTL = 5 * 60e3;
 // so these convert whenever TorBox lists them as up, whatever the tryUnsupported setting says.
 const ALWAYS = ['vikingfile.com', 'vikingf1le.us.to', 'vik1ngfile.site', 'buzzheavier.com', 'bzzhr.to', 'bzzhr.co', 'akirabox.to', 'akirabox.com'];
 
+// Some catalog links use a mirror of the host; the list names the canonical one.
+var ALIASES = { 'vik1ngf1le.online': 'vikingfile.com', 'vik1ngfile.com': 'vikingfile.com', 'datanodes.co': 'datanodes.to', 'ts.buzzheavier.com': 'buzzheavier.com' };
+
 function matchingHost(rows, host) {
+  host = ALIASES[host] ?? host;
   return rows.find(row => Array.isArray(row?.domains) && row.domains.some(value => {
     if (typeof value !== 'string') return false;
     const domain = value.toLowerCase();

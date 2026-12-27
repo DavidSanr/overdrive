@@ -44,10 +44,14 @@ import { loadList, saveList } from './saved.js';
   var current = read2();
   var listeners = new Set();
 
+  // The file is the truth, not this memory: the background service resolves a download long after
+  // the key was typed in the TV process, and it must see a key saved since it started.
   function services() {
+    current = read2();
     return current;
   }
-  // The headless service and TV process share the durable settings file, not JS memory.
+  // The headless service and TV process share the durable settings file, not JS memory: this keeps
+  // the screens drawing a change made from the Downloads page.
   function reloadServices() {
     const next = read2();
     if (JSON.stringify(next) === JSON.stringify(current)) return;
@@ -83,20 +87,21 @@ import { loadList, saveList } from './saved.js';
 
   /** A qBittorrent is set up with an address; a user and password only when its WebUI asks. */
   function qbittorrent() {
-    if (!current.address) return null;
-    return { address: current.address, username: current.user, password: current.password };
+    const { address, user, password } = read2();
+    if (!address) return null;
+    return { address, username: user, password };
   }
 
   function torbox() {
-    return current.torbox || null;
+    return read2().torbox || null;
   }
 
   function realdebrid() {
-    return current.realdebrid || null;
+    return read2().realdebrid || null;
   }
 
   function premiumize() {
-    return current.premiumize || null;
+    return read2().premiumize || null;
   }
 
   function useServices() {
