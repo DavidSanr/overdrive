@@ -570,6 +570,10 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         signal, directURL: job2.directURL,
         catalog: job2.gameId !== "link" && !job2.release.link && !authenticatedArchive,
         onTorboxSkip: (skip) => announceTorboxSkip(job2, skip),
+        onNotice: (text) => {
+          job2.message = text;
+          emit2();
+        },
         onProgress(report) {
           const percent = report && Number.isFinite(report.progress)
             ? ` ${Math.round(Math.max(0, Math.min(1, report.progress)) * 100)}%` : "";

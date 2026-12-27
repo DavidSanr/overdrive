@@ -50,11 +50,14 @@ function createCatalogTorboxResolver({ http, getKey, fallback, now = Date.now, t
   /** Reports the skip before the host's own resolver runs, since that one may throw to ask for the browser. */
   function skipped(release, context, skip) {
     context.onTorboxSkip?.(skip);
+    // The row says why as well: a toast is easy to miss and the log needs a PC.
+    if (skip?.reason) context.onNotice?.(`TorBox: ${skip.reason} (${skip.host})`);
     return fallback.resolve(release, context);
   }
 
   async function resolve(release, context = {}) {
     const key = getKey();
+    if (context.catalog && !key) log('[torbox-auto] no TorBox key saved; using the original source');
     // Captured/manual links and split manifests retain their explicit route.
     if (!context.catalog || !key || context.directURL || release.manifestUrl ||
         release.headers && Object.keys(release.headers).length) return fallback.resolve(release, context);

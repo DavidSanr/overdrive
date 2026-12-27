@@ -23,6 +23,7 @@ function createCatalogRealDebridResolver({ http, getSettings, saveSettings, fall
 
   async function resolve(release, context = {}) {
     const settings = getSettings();
+    if (context.catalog && !settings.realdebrid) log('[realdebrid-auto] no Real-Debrid token saved; using the original source');
     if (!context.catalog || !settings.realdebrid || context.directURL || release.manifestUrl ||
         release.headers && Object.keys(release.headers).length) return fallback.resolve(release, context);
     const url = release.browserUrl || release.url;
